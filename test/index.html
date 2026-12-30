@@ -286,7 +286,7 @@ h1 .nom{display:block}h1 small{display:block;font:700 clamp(18px,min(5.200vw,3.2
         <div aria-live="polite"><h2 id="gt"></h2><p id="gx"></p></div>
         <div class="jauge"><span id="gj"></span><div><i id="gb"></i></div></div>
         <button class="env" id="mais"></button><button class="nn" id="si"></button><p class="etat" id="etat2" aria-live="polite"></p>
-        <button class="lien" id="vrai">Vrai empêchement ? Envoyer mon non sans larmes</button><button class="lien" id="retour">Retour</button></div>
+        <button class="lien" id="vrai">Vrai empêchement ? Répondre sans larmes</button><button class="lien" id="retour">Retour</button></div>
       <div id="recu" tabindex="-1"><div class="fig" id="figp" aria-hidden="true"></div><p class="etape" id="et3"></p><h2 id="ti"></h2><p id="ok"></p>
       <div class="bil" id="bil"><div class="g"><h3 class="nom">Festa 18</h3><dl><div><dt>Invité</dt><dd id="bn"></dd></div><div><dt>Lieu</dt><dd>Les Épesses</dd></div><div><dt>Date</dt><dd>29 mai 2027</dd></div><div><dt>Heure</dt><dd>18 h 18</dd></div></dl></div><div class="d"><b>18</b>ans</div><span class="tampon" id="tampon">Confermato</span></div>
       <div class="act" id="ag"><button class="env" id="vlieu2">Voir le lieu et l'accès</button><a class="ag" id="agenda" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Festa%2018%20%3A%20les%2018%20ans%20de%20Tim%C3%A9o&amp;dates=20270529T161800Z/20270529T220000Z&amp;location=Les%20%C3%89pesses">Ajouter à Google Agenda</a><a class="ag" href="agenda.ics">Ajouter à l'agenda iPhone</a></div>
@@ -434,12 +434,14 @@ const G=[
 {t:"Povera Nonna !",x:()=>X().b||"La Nonna a cuisiné toute la nuit. <b>Pour toi.</b>",f:()=>F.nonna,o:()=>V("J'arrive, Nonna !","On arrive, Nonna !"),n:()=>V("Je brise","On brise")+" le cœur de la Nonna"},
 {t:"C'est dans le journal !",x:()=>`Tout le village l'a lu. <b>Même le boulanger ${V("te","vous")} regarde bizarrement.</b>`,f:()=>F.jnl(),o:()=>V("Démentez, je viens !","Démentez, on vient !"),n:()=>V("Je confirme","On confirme")+" au journaliste"},
 {t:"Ultima possibilità !",x:()=>X().e||"Timéo a mis une chaise à ton nom. <b>Elle restera vide.</b>",f:()=>F.chs(),o:()=>V("Mon Dieu, je viens !","Mon Dieu, on vient !"),n:()=>V("Je ne viens pas, et j'assume","On ne vient pas, et on assume")}];
-let pas2=0,esq=0;
-const honte=i=>{pas2=i;esq=0;const e=G[i],n=fam().length||1;$("gt").textContent=e.t;$("gx").innerHTML=e.x();$("fig").className="fig"+(i===4?" chs"+(n===1?" un":""):"");$("fig").innerHTML=e.f();$("mais").textContent=e.o();$("si").textContent=e.n();$("si").classList.remove("esquive");
+let pas2=0,esq=0;const dernier=()=>V("Je ne viens pas. Envoyer ma réponse","On ne vient pas. Envoyer notre réponse");
+const honte=i=>{pas2=i;esq=0;s.doux=false;$("vrai").style.display="";document.querySelector("#sur .jauge").style.display="";const e=G[i],n=fam().length||1;$("gt").textContent=e.t;$("gx").innerHTML=e.x();$("fig").className="fig"+(i===4?" chs"+(n===1?" un":""):"");$("fig").innerHTML=e.f();$("mais").textContent=e.o();$("si").textContent=e.n();$("si").classList.remove("esquive");
   $("mais").style.fontSize=20+i*1.5+"px";$("mais").style.height=58+i*6+"px";$("si").style.fontSize=17-i*.5+"px";$("si").style.minHeight=54-i*2+"px";
   $("gj").textContent="Niveau de tristesse : "+["20 %","45 %","70 %","95 %","180 %"][i];$("gb").style.width=[20,45,70,95,100][i]+"%";
   $("pluie").innerHTML=calme?"":Array.from({length:i*8},()=>`<i style="left:${Math.random()*98}%;animation-duration:${1.6+Math.random()*1.6}s;animation-delay:-${Math.random()*3}s"></i>`).join("");
   $("etat2").textContent="";bruit.triste(Math.min(i,3))};
+// Vrai empêchement : une seule confirmation, sans larmes. Rien ne part avant le dernier bouton
+const sansLarmes=()=>{honte(0);pas2=G.length-1;esq=2;s.doux=true;$("gt").textContent="Pas de souci !";$("gx").innerHTML=V("Ça arrive. <b>Confirme juste en dessous</b>, et Timéo reçoit ta réponse.","Ça arrive. <b>Confirmez juste en dessous</b>, et Timéo reçoit votre réponse.");$("fig").innerHTML="";$("mais").textContent=V("Finalement, je viens !","Finalement, on vient !");$("si").textContent=dernier();$("vrai").style.display="none";document.querySelector("#sur .jauge").style.display="none"};
 // Il manque du monde : on demande confirmation, personne par personne
 let avantA=null;
 const absents=()=>{const x=pas3(),l=$("al");l.innerHTML="";$("at").textContent=x.length?"Aspetta !":"Bravissimi !";
@@ -486,8 +488,8 @@ const nonne=()=>{s.q=true;honte(0);draw();vers("sur")};
 $("fr").onsubmit=e=>{e.preventDefault();if(fam().length&&!oui().length){nonne();return}if(fam().length&&pas3().length){demande();return}envoie(true,$("env"),$("etat"))};
 $("nn").onclick=nonne;
 const revient=()=>{s.f=fam().map(()=>true);s.ok=0;s.q=false;draw();$("fr").scrollIntoView({block:"center",behavior:calme?"auto":"smooth"})};
-$("mais").onclick=()=>fam().length?revient():envoie(true,$("mais"),$("etat2"));$("si").onclick=()=>{if(pas2<G.length-1){honte(pas2+1);vers("sur")}else if(!esq){esq=1;$("si").classList.add("esquive");$("si").textContent="Raté ! Le bouton a glissé sur une peau de citron";bruit.coche()}else{s.doux=false;envoie(false,$("si"),$("etat2"))}};
-$("vrai").onclick=()=>{s.doux=true;envoie(false,$("vrai"),$("etat2"))};
+$("mais").onclick=()=>fam().length?revient():envoie(true,$("mais"),$("etat2"));$("si").onclick=()=>{if(pas2<G.length-1){honte(pas2+1);vers("sur")}else if(!esq){esq=1;$("si").classList.add("esquive");$("si").textContent="Raté ! Le bouton a glissé sur une peau de citron";bruit.coche();setTimeout(()=>{if(esq===1&&s.q){esq=2;$("si").textContent=dernier()}},1500)}else if(esq===2)envoie(false,$("si"),$("etat2"))};
+$("vrai").onclick=()=>{sansLarmes();vers("sur")};
 $("retour").onclick=()=>{s.q=false;draw()};
 $("encore").onclick=()=>{if(s.ok>2){if(fam().length){revient();return}envoie(true,$("encore"),$("ok"));return}s.ok=0;s.q=false;s.t="";draw();$("env").focus()};
 $("bil").onpointermove=e=>{if(calme)return;const b=$("bil").getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height,t=$("bil").style;t.setProperty("--ry",(x-.5)*18+"deg");t.setProperty("--rx",(.5-y)*14+"deg");t.setProperty("--gl",100-x*100+"%")};
