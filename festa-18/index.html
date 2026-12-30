@@ -340,9 +340,9 @@ const lit=async code=>{
   const d=Uint8Array.from(atob(T[id]),c=>c.charCodeAt(0)),k=await crypto.subtle.importKey("raw",await sha("cle:"+code),"AES-GCM",false,["decrypt"]);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(0,12)},k,d.slice(12))));
 };
-const h=new Date().getHours();
+// Mode clair par défaut pour tout le monde ; le bouton du ciel permet de passer en soirée
 let nom="Festa 18";
-let s={code:"",dedans:false,vu:false,t:"",ok:0,q:false,f:[],soir:h>=19||h<7},inv=null;
+let s={code:"",dedans:false,vu:false,t:"",ok:0,q:false,f:[],soir:false},inv=null;
 // Réponses par mail : identifiant du formulaire Formspree de Timéo
 const FORM="myejlqwb";
 // Compte à rebours en rondelles de citron
